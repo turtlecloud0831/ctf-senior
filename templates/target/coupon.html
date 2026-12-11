@@ -1,0 +1,12 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🎟️ 員工福利禮券兌換</h2>
+    <p>請輸入 4 位數活動兌換碼（PIN 碼）以領取福利金：</p>
+    {% if msg %}<div class="alert">{{ msg }}</div>{% endif %}
+    {% if flag %}<div class="success"><strong>🎉 兌換成功！Flag：</strong><code>{{ flag }}</code></div>{% endif %}
+    <form method="POST">
+        <label>4 位數 PIN 碼：</label>
+        <input type="text" name="pin" maxlength="4" placeholder="例如：0000" required>
+        <button type="submit" class="btn">立即兌換</button>
+    </form>
+{% endblock %}

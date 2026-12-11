@@ -1,0 +1,12 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🔐 員工系統登入</h2>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="POST">
+        <label>帳號 (Username):</label>
+        <input type="text" name="username" placeholder="請輸入帳號" required>
+        <label>密碼 (Password):</label>
+        <input type="password" name="password" placeholder="請輸入密碼" required>
+        <button type="submit" class="btn">登入系統</button>
+    </form>
+{% endblock %}

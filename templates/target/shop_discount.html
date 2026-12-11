@@ -1,0 +1,13 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>💳 企業防火牆設備採購結帳</h2>
+    <p>商品名稱：<strong>企業防火牆設備</strong>（定價：$15,000 元 / 台）</p>
+    {% if msg %}<div class="success">{{ msg }}</div>{% endif %}
+    {% if flag %}<div class="success"><strong>🎉 獲得 Flag：</strong><code>{{ flag }}</code></div>{% endif %}
+    <form method="POST">
+        <input type="hidden" name="price" value="15000">
+        <label>購買數量：</label>
+        <input type="number" name="qty" value="1" required>
+        <button type="submit" class="btn">確認結帳</button>
+    </form>
+{% endblock %}

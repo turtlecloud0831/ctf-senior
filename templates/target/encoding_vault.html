@@ -1,0 +1,7 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🔐 資安編碼保險箱</h2>
+    <p>工程師將一組機密字串使用常見的 <strong>Base64</strong> 編碼後存放在下方：</p>
+    <pre style="background:#0f172a; color:#38bdf8; padding:15px; border-radius:5px; font-size:1.1em;">{{ encoded_secret }}</pre>
+    <p>提示：Base64 是一種編碼方式而非加密，試著將它還原為原始文字！</p>
+{% endblock %}

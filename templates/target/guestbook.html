@@ -1,0 +1,23 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>💬 員工交流留言板</h2>
+    {% if xss_flag %}
+    <div class="success">
+        🎉 偵測到 XSS 腳本執行！恭喜獲得 Flag：<code>{{ xss_flag }}</code>
+    </div>
+    {% endif %}
+    <form method="POST">
+        <label>您的名字：</label>
+        <input type="text" name="author" placeholder="輸入暱稱" required>
+        <label>留言內容：</label>
+        <textarea name="content" rows="3" placeholder="輸入留言內容..." required></textarea>
+        <button type="submit" class="btn">送出留言</button>
+    </form>
+    <hr>
+    <h3>歷史留言</h3>
+    {% for c in comments %}
+        <div style="border-bottom:1px solid #e2e8f0; padding:10px 0;">
+            <strong>{{ c[0] }}：</strong> {{ c[1] | safe }}
+        </div>
+    {% endfor %}
+{% endblock %}

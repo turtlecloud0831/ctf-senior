@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>管理者監控儀表板 - 演練進度、完成時間與錯誤統計</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; }
+        .container { max-width: 1280px; margin: auto; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; margin-bottom: 25px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #334155; color: #38bdf8; }
+        .progress-bg { background: #0f172a; border-radius: 10px; height: 18px; width: 120px; overflow: hidden; display: inline-block; vertical-align: middle; }
+        .progress-fill { background: #10b981; height: 100%; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-info { background: #0891b2; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-note { background: #059669; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.85em; font-weight: bold; }
+        .btn-note:hover { background: #047857; }
+        .btn-sec { background: #475569; color: white; text-decoration: none; padding: 8px 14px; border-radius: 5px; display: inline-block; }
+        .msg { padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-weight: bold; }
+        .msg.success { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+        .msg.error { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+        .panel { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: none; }
+        .panel.open { display: block; }
+        .pwd-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+        .pwd-group { display: flex; flex-direction: column; gap: 5px; }
+        .pwd-group label { font-size: 0.85em; color: #cbd5e1; }
+        .pwd-group input { padding: 8px 12px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: white; }
+        code { background: #0f172a; color: #34d399; padding: 3px 6px; border-radius: 4px; font-family: monospace; }
+        .writeup-row { display: none; background: #0f172a; }
+        .writeup-row.open { display: table-row; }
+        .overall-card { background: #172554; border-left: 5px solid #3b82f6; padding: 14px 18px; border-radius: 6px; margin-bottom: 18px; }
+        .writeup-text { white-space: pre-wrap; color: #e2e8f0; background: #0f172a; padding: 10px; border-radius: 5px; margin-top: 5px; font-size: 0.92em; line-height: 1.5; }
+        .tag-yes { background: #065f46; color: #6ee7b7; padding: 2px 7px; border-radius: 4px; font-size: 0.8em; }
+        .tag-no { background: #334155; color: #94a3b8; padding: 2px 7px; border-radius: 4px; font-size: 0.8em; }
+        .tag-err { background: #7f1d1d; color: #fca5a5; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; font-weight: bold; }
+        .tag-zero { background: #1e293b; color: #94a3b8; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .detail-table { width: 100%; border-collapse: collapse; background: #1e293b; margin-top: 10px; font-size: 0.9em; }
+        .detail-table th { background: #334155; color: #93c5fd; padding: 10px; }
+        .detail-table td { padding: 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+        .row-unsolved { opacity: 0.72; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <div>
+                <h1 style="margin:0;">📊 資安攻防演練 - 雲端即時成績與作答明細監控看板（共 {{ total_challenges }} 題）</h1>
+                <small style="color:#94a3b8;">資料即時同步至 Firebase Firestore | 每 15 秒自動重新整理（展開面板或檢視明細時暫停刷新）</small>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <a href="/target/" target="_blank" class="btn-sec">🎯 開啟靶機 ↗</a>
+                <button type="button" class="btn-info" onclick="togglePanel('hintsPanel')">💡 題目提示與解答 (僅管理者可見)</button>
+                <button type="button" class="btn-primary" onclick="togglePanel('pwdPanel')">🔑 修改管理員密碼</button>
+                <form method="POST" action="/admin/reset" onsubmit="return confirm('確定要清空雲端資料庫中的所有學員紀錄嗎？');" style="margin:0;">
+                    <button type="submit" class="btn-danger">🗑️ 重置所有紀錄</button>
+                </form>
+                <a href="/logout" class="btn-sec">登出</a>
+            </div>
+        </div>
+
+        {% if msg %}
+            <div class="msg {{ msg_type }}">{{ msg }}</div>
+        {% endif %}
+
+        <!-- 管理者專用：題目提示與完整解答面板 -->
+        <div class="panel" id="hintsPanel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0; color:#38bdf8;">💡 演練題目提示與標準答案（共 {{ total_challenges }} 題，學生端已隱藏提示）</h3>
+                <button type="button" class="btn-sec" style="border:none; cursor:pointer;" onclick="togglePanel('hintsPanel')">關閉面板</button>
+            </div>
+            <table style="margin-bottom:0;">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">題目名稱</th>
+                        <th style="width:14%;">弱點類型</th>
+                        <th style="width:36%;">解題提示（講師引導用）</th>
+                        <th style="width:28%;">標準 Flag 答案</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ch in challenges %}
+                    <tr>
+                        <td><strong>{{ ch.title }}</strong></td>
+                        <td>{{ ch.category }}</td>
+                        <td style="color:#e2e8f0;">{{ ch.hint }}</td>
+                        <td><code>{{ ch.flag }}</code></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 修改密碼面板 -->
+        <div class="panel" id="pwdPanel">
+            <h3 style="margin-top:0; color:#38bdf8;">🔐 修改管理者後台密碼</h3>
+            <form method="POST" action="/admin/change_password" class="pwd-form">
+                <div class="pwd-group">
+                    <label>目前密碼：</label>
+                    <input type="password" name="old_password" placeholder="請輸入目前密碼" required>
+                </div>
+                <div class="pwd-group">
+                    <label>新密碼：</label>
+                    <input type="password" name="new_password" placeholder="請輸入新密碼" required>
+                </div>
+                <div class="pwd-group">
+                    <label>確認新密碼：</label>
+                    <input type="password" name="confirm_password" placeholder="再次輸入新密碼" required>
+                </div>
+                <button type="submit" class="btn-primary" style="height:36px;">儲存新密碼</button>
+                <button type="button" class="btn-sec" style="border:none; cursor:pointer; height:36px;" onclick="togglePanel('pwdPanel')">取消</button>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>名次</th>
+                    <th>學號</th>
+                    <th>學員姓名</th>
+                    <th>總得分</th>
+                    <th>解題進度</th>
+                    <th>累計耗時</th>
+                    <th>總錯誤次數</th>
+                    <th>整體心得</th>
+                    <th>各題完成時間、錯誤與心得</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in leaderboard %}
+                <tr>
+                    <td><strong>#{{ loop.index }}</strong></td>
+                    <td>{{ row.student_id }}</td>
+                    <td><strong>{{ row.name }}</strong></td>
+                    <td style="color:#fbbf24; font-weight:bold; font-size:1.1em;">{{ row.score }} 分</td>
+                    <td>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width: {{ (row.solved_count / total_challenges * 100)|int }}%;"></div>
+                        </div>
+                        <span style="margin-left:8px;">{{ row.solved_count }}/{{ total_challenges }}</span>
+                    </td>
+                    <td>{{ row.duration_str }}</td>
+                    <td>
+                        {% if row.total_wrong_count > 0 %}
+                            <span class="tag-err">{{ row.total_wrong_count }} 次</span>
+                        {% else %}
+                            <span class="tag-zero">0 次</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if row.has_overall_reflection %}
+                            <span class="tag-yes">✅ 已填寫</span>
+                        {% else %}
+                            <span class="tag-no">未填寫</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" class="btn-note" onclick="toggleWriteup({{ loop.index }})">
+                            📋 檢視 20 題明細與心得
+                        </button>
+                    </td>
+                </tr>
+                <tr class="writeup-row" id="writeup-{{ loop.index }}">
+                    <td colspan="9" style="padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <strong style="color:#38bdf8; font-size:1.08em;">📝 {{ row.name }} ({{ row.student_id }}) 的完整演練歷程紀錄（報到時間：{{ row.start_time }}）</strong>
+                            <button type="button" class="btn-sec" style="border:none; cursor:pointer; padding:4px 10px; font-size:0.85em;" onclick="toggleWriteup({{ loop.index }})">收合</button>
+                        </div>
+
+                        <div class="overall-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong style="color:#93c5fd; font-size:1em;">🌟 本次攻防演練 - 整體心得感想</strong>
+                                {% if row.reflection_updated_at %}
+                                    <small style="color:#94a3b8;">更新時間：{{ row.reflection_updated_at }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="writeup-text">{{ row.overall_reflection if row.overall_reflection else "（學員尚未填寫整體心得感想）" }}</div>
+                        </div>
+
+                        <div style="color:#cbd5e1; font-weight:bold; margin:14px 0 6px;">
+                            📊 各題完成時間點、嘗試錯誤次數與解題說明（已完成 {{ row.solved_count }}/{{ total_challenges }} 題，累計錯誤 {{ row.total_wrong_count }} 次）：
+                        </div>
+                        <table class="detail-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:20%;">題目名稱</th>
+                                    <th style="width:10%;">狀態</th>
+                                    <th style="width:16%;">完成時間點</th>
+                                    <th style="width:11%;">距開始耗時</th>
+                                    <th style="width:10%;">錯誤次數</th>
+                                    <th style="width:33%;">解題過程說明與單題感想</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in row.challenge_details %}
+                                <tr class="{% if not item.is_solved %}row-unsolved{% endif %}">
+                                    <td><strong>{{ item.challenge_title }}</strong><br><small style="color:#94a3b8;">{{ item.category }}</small></td>
+                                    <td>
+                                        {% if item.is_solved %}
+                                            <span class="tag-yes">✅ 已完成</span>
+                                        {% else %}
+                                            <span class="tag-no">⬜ 未完成</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="font-family:monospace; color:#38bdf8;">{{ item.submitted_at }}</td>
+                                    <td>{{ item.elapsed_from_start }}</td>
+                                    <td>
+                                        {% if item.wrong_count > 0 %}
+                                            <span class="tag-err">{{ item.wrong_count }} 次</span>
+                                            {% if item.last_wrong_at %}
+                                                <br><small style="color:#94a3b8; font-size:0.78em;">末次:{{ item.last_wrong_at[11:] }}</small>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="tag-zero">0 次</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.is_solved %}
+                                            {% if item.process_note or item.reflection_note %}
+                                                {% if item.process_note %}
+                                                    <div style="margin-bottom:4px;"><strong style="color:#93c5fd;">過程：</strong>{{ item.process_note }}</div>
+                                                {% endif %}
+                                                {% if item.reflection_note %}
+                                                    <div><strong style="color:#6ee7b7;">感想：</strong>{{ item.reflection_note }}</div>
+                                                {% endif %}
+                                            {% else %}
+                                                <span style="color:#64748b;">（尚未填寫單題過程與感想）</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span style="color:#64748b;">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align:center; padding:30px; color:#94a3b8;">目前尚無學員登入進行演練。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function togglePanel(panelId) {
+            const target = document.getElementById(panelId);
+            const isOpen = target.classList.contains('open');
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+            if (!isOpen) {
+                target.classList.add('open');
+            }
+        }
+
+        function toggleWriteup(idx) {
+            const row = document.getElementById('writeup-' + idx);
+            row.classList.toggle('open');
+        }
+
+        setInterval(() => {
+            const anyPanelOpen = document.querySelectorAll('.panel.open').length > 0;
+            const anyWriteupOpen = document.querySelectorAll('.writeup-row.open').length > 0;
+            if (!anyPanelOpen && !anyWriteupOpen) {
+                window.location.reload();
+            }
+        }, 15000);
+    </script>
+</body>
+</html>

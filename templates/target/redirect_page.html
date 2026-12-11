@@ -1,0 +1,7 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>↪️ 外部合作夥伴跳轉中心</h2>
+    <p>目前設定的跳轉目標網址（<code>next</code> 參數）為：<code>{{ next_url }}</code></p>
+    <p>安全政策：僅允許跳轉至本站內部路徑，禁止導向外部網站（例如 <code>https://example.com</code>）。</p>
+    {% if flag %}<div class="success"><strong>🎉 偵測到開放式重新導向！Flag：</strong><code>{{ flag }}</code></div>{% endif %}
+{% endblock %}

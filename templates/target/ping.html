@@ -1,0 +1,12 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🌐 伺服器網路診斷工具 (Ping)</h2>
+    <form method="POST">
+        <label>請輸入要測試連線的 IP 或網域：</label>
+        <input type="text" name="host" value="{{ host }}" placeholder="例如：8.8.8.8" required>
+        <button type="submit" class="btn">開始測試</button>
+    </form>
+    {% if output %}
+        <pre style="background:#0f172a; color:#38bdf8; padding:15px; border-radius:5px; overflow-x:auto;">{{ output }}</pre>
+    {% endif %}
+{% endblock %}

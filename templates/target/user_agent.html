@@ -1,0 +1,8 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>📱 專屬瀏覽器相容性檢查</h2>
+    <p>系統偵測到您目前的瀏覽器識別字串（User-Agent）為：</p>
+    <pre style="background:#f1f5f9; padding:12px; border-radius:5px; overflow-x:auto;">{{ ua }}</pre>
+    <p>本系統僅允許內部專用瀏覽器 <code>AdminBrowser/1.0</code> 存取機密憑證。</p>
+    {% if flag %}<div class="success"><strong>🎉 驗證通過！Flag：</strong><code>{{ flag }}</code></div>{% endif %}
+{% endblock %}

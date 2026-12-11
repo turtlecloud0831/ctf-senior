@@ -1,0 +1,7 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🔌 內部狀態更新 API 端點</h2>
+    <p>您目前使用的 HTTP 請求方法為：<strong>{{ method }}</strong></p>
+    <p>此端點僅接受 <code>PUT</code> 或 <code>DELETE</code> 請求方法以執行系統狀態變更。</p>
+    {% if flag %}<div class="success"><strong>🎉 請求方法驗證成功！Flag：</strong><code>{{ flag }}</code></div>{% endif %}
+{% endblock %}

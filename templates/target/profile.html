@@ -1,0 +1,14 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>👤 員工個人檔案</h2>
+    {% if profile %}
+        <table>
+            <tr><th>員工編號 (ID)</th><td>{{ profile[0] }}</td></tr>
+            <tr><th>帳號名稱</th><td>{{ profile[1] }}</td></tr>
+            <tr><th>系統權限</th><td>{{ profile[2] }}</td></tr>
+            <tr><th>個人機密備忘錄</th><td><code>{{ profile[3] }}</code></td></tr>
+        </table>
+    {% else %}
+        <div class="alert">找不到該員工資料！</div>
+    {% endif %}
+{% endblock %}

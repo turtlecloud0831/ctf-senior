@@ -1,0 +1,14 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <!-- 開發人員備忘錄：正式上線前記得移除測試 Flag -> FLAG{01_HTML_SOURCE_CODE_INSPECT} -->
+    <h1>歡迎來到「星辰科技」內部入口網站</h1>
+    <p>本系統提供員工登入、產品查詢、採購結帳、網路連線測試與公告留言等功能。</p>
+    <div style="background:#eff6ff; padding:15px; border-left:4px solid #3b82f6; margin-top:20px;">
+        <strong>💡 演練指南（共 20 個初階安全弱點）：</strong>
+        <ul>
+            <li>請善用瀏覽器開發者工具（<code>F12</code>）：包含 <strong>Elements（原始碼）</strong>、<strong>Network（標頭與請求方法）</strong>、<strong>Application（Cookie）</strong> 與 <strong>Console</strong>。</li>
+            <li>一般員工測試帳號：<code>alice</code> / 密碼：<code>alice123</code></li>
+            <li>所有 Flag 格式皆為：<code>FLAG{...}</code>，找到後請切換至 <strong>CTF 計分板</strong> 提交驗證！</li>
+        </ul>
+    </div>
+{% endblock %}

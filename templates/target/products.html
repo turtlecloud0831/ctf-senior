@@ -1,0 +1,16 @@
+{% extends "target/base.html" %}
+{% block content %}
+    <h2>🛒 公司產品目錄查詢</h2>
+    <form method="GET">
+        <input type="text" name="q" value="{{ keyword }}" placeholder="輸入產品關鍵字搜尋...">
+        <button type="submit" class="btn">搜尋</button>
+    </form>
+    {% if error %}<div class="alert">SQL 查詢錯誤：{{ error }}</div>{% endif %}
+    <table>
+        <tr><th>產品名稱</th><th>價格</th><th>產品說明</th></tr>
+        {% for item in items %}
+        <tr><td>{{ item[0] }}</td><td>${{ item[1] }}</td><td>{{ item[2] }}</td></tr>
+        {% endfor %}
+    </table>
+    <p style="color:#64748b; font-size:0.9em; margin-top:15px;">系統資料庫備註：機密資料表名稱為 <code>secrets</code>，欄位名稱為 <code>secret_key</code>。</p>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>星辰科技 - 內部員工與購物入口網 (演練靶機)</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 0; }
+        .top-switch { background: #0f172a; color: #94a3b8; padding: 6px 24px; font-size: 0.85em; display: flex; justify-content: space-between; align-items: center; }
+        .top-switch a { color: #38bdf8; text-decoration: none; font-weight: bold; }
+        nav { background: #1e293b; color: white; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 14px; }
+        nav a { color: #cbd5e1; text-decoration: none; font-weight: bold; font-size: 0.92em; }
+        nav a:hover { color: #38bdf8; }
+        .container { max-width: 920px; margin: 28px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .btn { background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.95em; }
+        .btn:hover { background: #1d4ed8; }
+        input, textarea { padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; width: 100%; box-sizing: border-box; margin-bottom: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        th { background: #f8fafc; }
+        .alert { padding: 12px; background: #fee2e2; color: #991b1b; border-radius: 4px; margin-bottom: 15px; }
+        .success { padding: 12px; background: #dcfce7; color: #166534; border-radius: 4px; margin-bottom: 15px; }
+        code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #0f172a; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="top-switch">
+        <span>🎯 資安攻防演練靶機環境（僅供教學測試使用）</span>
+        <a href="/arena" target="_blank">🚩 開啟 CTF 計分板提交 Flag ↗</a>
+    </div>
+    <nav>
+        <div class="nav-links">
+            <a href="/target/">🏠 首頁</a>
+            <a href="/target/products">🛒 產品查詢</a>
+            <a href="/target/shop_discount">💳 設備採購</a>
+            <a href="/target/guestbook">💬 留言板</a>
+            <a href="/target/ping">🌐 網路診斷</a>
+            <a href="/target/download?file=manual.txt">📄 文件下載</a>
+            <a href="/target/greet?name=同學">👋 歡迎頁</a>
+            <a href="/target/user_agent_check">📱 瀏覽器檢查</a>
+            <a href="/target/api_methods">🔌 API測試</a>
+            <a href="/target/redirect_page?next=/target/">↪️ 跳轉中心</a>
+            <a href="/target/encoding_vault">🔐 編碼保險箱</a>
+            <a href="/target/js_secret">📜 前端腳本</a>
+            <a href="/target/coupon">🎟️ 禮券兌換</a>
+            <a href="/target/admin_panel">⚙️ 管理後台</a>
+        </div>
+        <div>
+            {% if session.get('target_user') %}
+                <span style="margin-right:12px;">Hi, {{ session.get('target_user') }}</span>
+                <a href="/target/profile?user_id={{ session.get('target_user_id') }}">個人資料</a>
+                <a href="/target/logout" style="margin-left:10px;">登出</a>
+            {% else %}
+                <a href="/target/login">🔐 員工登入</a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>
