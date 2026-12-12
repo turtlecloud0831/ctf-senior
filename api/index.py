@@ -197,8 +197,8 @@ CHALLENGES = [
         "hints": [
             "提示 1（目標位置）：前往靶機的「設備採購」（/target/shop_discount），商品定價為 $15,000 元。",
             "提示 2（檢查表單）：畫面上只能輸入數量，但結帳時商品單價其實是透過「隱藏欄位（hidden input）」一起送給伺服器的。",
-            "提示 3（開啟工具）：在結帳按鈕上按滑鼠右鍵 $ightarrow$「檢查（Inspect）」，打開 F12 Elements 面板查看 <form> 內部。",
-            "提示 4（修改數值）：找到 <input type="hidden" name="price" value="15000">，雙擊 15000 把它改成 1。",
+            "提示 3（開啟工具）：在結帳按鈕上按滑鼠右鍵 ->「檢查（Inspect）」，打開 F12 Elements 面板查看 <form> 內部。",
+            "提示 4（修改數值）：找到 <input type='hidden' name='price' value='15000'>，雙擊 15000 把它改成 1。",
             "提示 5（完整解法）：將隱藏的 price 欄位改為 1（只要小於 15000 且大於等於 0）後，點擊「確認結帳」即可取得 Flag。"
         ]
     },
@@ -226,7 +226,7 @@ CHALLENGES = [
             "提示 1（核心觀念）：瀏覽器與伺服器溝通時，除了網頁畫面本身，還會交換許多看不見的「HTTP 標頭（Headers）」資訊。",
             "提示 2（開啟工具）：請在靶機首頁（/target/）按下 F12，切換到「Network（網路）」分頁。",
             "提示 3（重新擷取）：在 Network 分頁開啟的狀態下，按 F5 重新整理網頁，列表中會出現第一筆首頁的連線紀錄。",
-            "提示 4（查看標頭）：點擊該筆紀錄，在右側面板選擇「Headers」$ightarrow$ 向下捲動查看「Response Headers（回應標頭）」。",
+            "提示 4（查看標頭）：點擊該筆紀錄，在右側面板選擇「Headers」-> 向下捲動查看「Response Headers（回應標頭）」。",
             "提示 5（完整解法）：在 Response Headers 中尋找以 X- 開頭的自訂除錯標頭 X-Debug-Flag，其值即為 Flag。"
         ]
     },
@@ -311,7 +311,7 @@ CHALLENGES = [
             "提示 2（核心觀念）：所有在瀏覽器端執行的 JavaScript 程式碼都會完整下載到使用者的電腦裡，無法真正保密。",
             "提示 3（檢視程式碼）：請在該頁面按右鍵「檢視網頁原始碼」（Ctrl+U）或開啟 F12 Elements 面板。",
             "提示 4（尋找標籤）：在網頁原始碼下方尋找 <script> 與 </script> 之間的程式碼區塊。",
-            "提示 5（完整解法）：在 <script> 區塊中即可看到寫死的變數 const INTERNAL_API_TOKEN = "FLAG{19_HARDCODED_JS_SECRET}"。"
+            "提示 5（完整解法）：在 <script> 區塊中即可看到寫死的變數 const INTERNAL_API_TOKEN = 'FLAG{19_HARDCODED_JS_SECRET}'。"
         ]
     },
     {
@@ -909,10 +909,7 @@ def target_index():
 
 @app.route('/target/robots.txt')
 def target_robots():
-    content = "User-agent: *
-Disallow: /target/secret_backup_2026/
-# FLAG{03_ROBOTS_TXT_DISCOVERY}
-"
+    content = "User-agent: *\nDisallow: /target/secret_backup_2026/\n# FLAG{03_ROBOTS_TXT_DISCOVERY}\n"
     resp = make_response(content)
     resp.mimetype = "text/plain"
     return resp
@@ -1016,21 +1013,16 @@ def target_ping():
     if request.method == 'POST':
         host = request.form.get('host', '')
         if ';' in host or '&' in host or '|' in host:
-            output = f"正在執行: ping -c 1 {host}
-64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms
-[系統機密檔案 /flag08.txt 內容]: FLAG{{08_COMMAND_INJECTION_SHELL}}"
+            output = f"正在執行: ping -c 1 {host}\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms\n[系統機密檔案 /flag08.txt 內容]: FLAG{{08_COMMAND_INJECTION_SHELL}}"
         else:
-            output = f"正在執行: ping -c 1 {host}
-64 bytes from {host}: icmp_seq=1 ttl=64 time=0.120 ms"
+            output = f"正在執行: ping -c 1 {host}\n64 bytes from {host}: icmp_seq=1 ttl=64 time=0.120 ms"
     return render_template('target/ping.html', output=output, host=host)
 
 @app.route('/target/download')
 def target_download():
     filename = request.args.get('file', 'manual.txt')
-    if '../' in filename or '..\' in filename or 'flag' in filename.lower():
-        return "=== 系統機密檔案 ===
-FLAG{09_PATH_TRAVERSAL_FILE_READ}
-恭喜你成功利用路徑遍歷讀取到上層目錄的機密檔案！"
+    if '../' in filename or '..\\' in filename or 'flag' in filename.lower():
+        return "=== 系統機密檔案 ===\nFLAG{09_PATH_TRAVERSAL_FILE_READ}\n恭喜你成功利用路徑遍歷讀取到上層目錄的機密檔案！"
     return f"檔案內容 ({filename})：這是一份公開的使用者操作手冊。"
 
 @app.route('/target/greet')
@@ -1099,16 +1091,11 @@ def target_encoding_vault():
 @app.route('/target/.env')
 def target_dot_env():
     content = (
-        "APP_ENV=production
-"
-        "DB_HOST=127.0.0.1
-"
-        "DB_USER=root
-"
-        "DB_PASS=SuperSecretDB2026
-"
-        "BACKUP_FLAG=FLAG{18_EXPOSED_ENV_CONFIG}
-"
+        "APP_ENV=production\n"
+        "DB_HOST=127.0.0.1\n"
+        "DB_USER=root\n"
+        "DB_PASS=SuperSecretDB2026\n"
+        "BACKUP_FLAG=FLAG{18_EXPOSED_ENV_CONFIG}\n"
     )
     resp = make_response(content)
     resp.mimetype = "text/plain"
