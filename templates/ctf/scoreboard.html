@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>全班各組即時戰況與成績排行榜</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 25px; }
+        .container { max-width: 1120px; margin: auto; }
+        .top-bar { background: #1e293b; padding: 20px 24px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; border: 1px solid #334155; }
+        .btn { background: #2563eb; color: white; text-decoration: none; padding: 9px 16px; border-radius: 6px; font-weight: bold; font-size: 0.92em; display: inline-block; }
+        .btn:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #334155; color: #38bdf8; }
+        tr.me-row { background: #172554; }
+        .progress-bg { background: #0f172a; border-radius: 10px; height: 18px; width: 130px; overflow: hidden; display: inline-block; vertical-align: middle; border: 1px solid #334155; }
+        .progress-fill { background: linear-gradient(90deg, #10b981, #38bdf8); height: 100%; }
+        .q-dots { display: flex; flex-wrap: wrap; gap: 4px; max-width: 310px; }
+        .q-dot { width: 22px; height: 22px; border-radius: 4px; font-size: 0.72em; display: inline-flex; align-items: center; justify-content: center; font-weight: bold; }
+        .q-dot.done { background: #10b981; color: #0f172a; }
+        .q-dot.todo { background: #0f172a; color: #64748b; border: 1px solid #334155; }
+        .rank-1 { color: #fbbf24; font-size: 1.2em; }
+        .rank-2 { color: #e2e8f0; font-size: 1.15em; }
+        .rank-3 { color: #f59e0b; font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <div>
+                <h1 style="margin:0; color:#38bdf8;">🏆 資安攻防演練 — 全班各組即時戰況與進度看板</h1>
+                <small style="color:#94a3b8;">每 15 秒自動更新最新戰況 | 依總分、累計耗時與嘗試精準度即時排名</small>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                {% if current_student %}
+                    <a href="/arena" class="btn" style="background:#10b981;">⬅️ 返回我的答題區</a>
+                {% else %}
+                    <a href="/" class="btn">🚀 前往選手報到</a>
+                {% endif %}
+                <a href="/target/" target="_blank" class="btn" style="background:#f59e0b; color:#0f172a;">🎯 開啟靶機 ↗</a>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:7%;">名次</th>
+                    <th style="width:12%;">組別 / 學號</th>
+                    <th style="width:15%;">參賽者 / 組名</th>
+                    <th style="width:10%;">目前總分</th>
+                    <th style="width:18%;">破關進度</th>
+                    <th style="width:13%;">累計耗時</th>
+                    <th style="width:25%;">20 題破關燈號一覽</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in leaderboard %}
+                <tr class="{% if row.name == current_student %}me-row{% endif %}">
+                    <td>
+                        {% if loop.index == 1 %}<strong class="rank-1">🥇 #1</strong>
+                        {% elif loop.index == 2 %}<strong class="rank-2">🥈 #2</strong>
+                        {% elif loop.index == 3 %}<strong class="rank-3">🥉 #3</strong>
+                        {% else %}<strong>#{{ loop.index }}</strong>{% endif %}
+                    </td>
+                    <td>{{ row.student_id }}</td>
+                    <td>
+                        <strong>{{ row.name }}</strong>
+                        {% if row.name == current_student %}
+                            <span style="background:#2563eb; color:white; padding:2px 6px; border-radius:4px; font-size:0.75em; margin-left:4px;">我</span>
+                        {% endif %}
+                    </td>
+                    <td style="color:#fbbf24; font-weight:bold; font-size:1.12em;">{{ row.score }} 分</td>
+                    <td>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width: {{ (row.solved_count / total_challenges * 100)|int }}%;"></div>
+                        </div>
+                        <span style="margin-left:8px; font-weight:bold;">{{ row.solved_count }}/{{ total_challenges }}</span>
+                    </td>
+                    <td>{{ row.duration_str }}</td>
+                    <td>
+                        <div class="q-dots">
+                            {% for ch in challenges %}
+                                {% if ch.id in row.solved_ids %}
+                                    <span class="q-dot done" title="{{ ch.title }} (已破關)">{{ ch.id }}</span>
+                                {% else %}
+                                    <span class="q-dot todo" title="{{ ch.title }} (未完成)">{{ ch.id }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:35px; color:#94a3b8;">目前尚無組別登入參賽。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <script>
+        setInterval(() => { window.location.reload(); }, 15000);
+    </script>
+</body>
+</html>

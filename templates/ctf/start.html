@@ -5,12 +5,12 @@
     <title>資安攻防演練 - 選手報到與計分系統</title>
     <style>
         body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: #1e293b; padding: 40px; border-radius: 12px; width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .card { background: #1e293b; padding: 40px; border-radius: 12px; width: 430px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
         h1 { margin-top: 0; color: #38bdf8; text-align: center; }
         input { width: 100%; padding: 12px; margin: 10px 0 20px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; box-sizing: border-box; }
         button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
         button:hover { background: #1d4ed8; }
-        .links { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.9em; }
+        .links { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.9em; flex-wrap: wrap; gap: 8px; }
         .links a { color: #94a3b8; text-decoration: none; }
         .links a:hover { color: #38bdf8; }
     </style>
@@ -18,17 +18,18 @@
 <body>
     <div class="card">
         <h1>🛡️ CTF 攻防演練計分板</h1>
-        <p style="color:#cbd5e1; text-align:center;">輸入學號與姓名後，系統將立即開始計時！（共 20 題）</p>
+        <p style="color:#cbd5e1; text-align:center;">輸入組別／學號與姓名後，系統將立即開始計時！（共 20 題）</p>
         <form method="POST">
-            <label>學號 / 編號：</label>
-            <input type="text" name="student_id" placeholder="例如：S112001" required>
-            <label>參賽者姓名 / 暱稱：</label>
-            <input type="text" name="name" placeholder="請輸入您的姓名" required>
+            <label>組別 / 學號：</label>
+            <input type="text" name="student_id" placeholder="例如：第 1 組 或 S112001" required>
+            <label>參賽者姓名 / 組員名稱：</label>
+            <input type="text" name="name" placeholder="請輸入您的姓名或組名" required>
             <button type="submit">🚀 開始演練並計時</button>
         </form>
         <div class="links">
             <a href="/target/" target="_blank">🎯 預覽靶機網站 ↗</a>
-            <a href="/admin">👨‍🏫 教師 / 管理者後台</a>
+            <a href="/scoreboard" target="_blank">🏆 查看各組即時戰況</a>
+            <a href="/admin">👨‍🏫 教師後台</a>
         </div>
     </div>
 </body>

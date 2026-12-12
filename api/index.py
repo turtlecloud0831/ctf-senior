@@ -7,7 +7,6 @@ from flask import Flask, request, render_template, redirect, url_for, session, m
 import firebase_admin
 from firebase_admin import credentials, firestore
 
-# Set template_folder explicitly for Vercel serverless execution
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app = Flask(__name__, template_folder=os.path.join(BASE_DIR, 'templates'))
 app.secret_key = os.environ.get('SECRET_KEY', 'vercel_ctf_training_secret_key_2026')
@@ -47,50 +46,382 @@ def init_firebase():
 
 init_firebase()
 
-# 20 Beginner Challenges
+# 20 Beginner Challenges - Each with 5 progressive hints (Hint 1 -> Hint 5)
 CHALLENGES = [
-    {"id": 1, "title": "題目 1：檢視網頁原始碼", "category": "資訊蒐集", "points": 100, "flag": "FLAG{01_HTML_SOURCE_CODE_INSPECT}", "hint": "在靶機首頁 (/target/) 按下右鍵「檢視網頁原始碼」或 F12 尋找 HTML 註解。"},
-    {"id": 2, "title": "題目 2：SQL 注入繞過登入", "category": "SQL Injection", "points": 100, "flag": "FLAG{02_SQL_INJECTION_LOGIN_MASTER}", "hint": "在靶機登入頁面 (/target/login) 的帳號輸入 admin' OR '1'='1' -- 密碼隨便填。"},
-    {"id": 3, "title": "題目 3：尋找隱藏的網站地圖", "category": "資訊蒐集", "points": 100, "flag": "FLAG{03_ROBOTS_TXT_DISCOVERY}", "hint": "造訪靶機路徑下的 /target/robots.txt 檔案。"},
-    {"id": 4, "title": "題目 4：越權存取他人資料 (IDOR)", "category": "存取控制漏洞", "points": 100, "flag": "FLAG{04_IDOR_PROFILE_PEEKING}", "hint": "登入後觀察個人資料頁面的網址 /target/profile?user_id=2，試著改成 3。"},
-    {"id": 5, "title": "題目 5：聯合查詢撈取機密資料", "category": "SQL Injection", "points": 100, "flag": "FLAG{05_UNION_SQLI_DATA_DUMP}", "hint": "在產品搜尋框輸入 ' UNION SELECT secret_key, 1, 1 FROM secrets --"},
-    {"id": 6, "title": "題目 6：偽造管理員 Cookie", "category": "身分驗證漏洞", "points": 100, "flag": "FLAG{06_COOKIE_BASE64_TAMPERING}", "hint": "打開 F12 開發者工具 -> Application -> Cookies，將 user_role 改成 admin 的 Base64 編碼 (YWRtaW4=)。"},
-    {"id": 7, "title": "題目 7：儲存型跨站腳本攻擊 (XSS)", "category": "XSS", "points": 100, "flag": "FLAG{07_STORED_XSS_EXECUTION}", "hint": "在員工留言板輸入 <script>alert(1)</script> 並送出。"},
-    {"id": 8, "title": "題目 8：作業系統指令注入", "category": "Command Injection", "points": 100, "flag": "FLAG{08_COMMAND_INJECTION_SHELL}", "hint": "在網路診斷工具輸入 8.8.8.8; ls 即可執行額外指令。"},
-    {"id": 9, "title": "題目 9：路徑遍歷讀取機密檔", "category": "Path Traversal", "points": 100, "flag": "FLAG{09_PATH_TRAVERSAL_FILE_READ}", "hint": "修改文件下載網址的 file 參數為 ../flag.txt。"},
-    {"id": 10, "title": "題目 10：模板注入與除錯模式", "category": "SSTI / 設定不當", "points": 100, "flag": "FLAG{10_TEMPLATE_INJECTION_BONUS}", "hint": "在歡迎頁網址加上 &debug=true 或在 name 參數輸入 {{7*7}}。"},
-    {"id": 11, "title": "題目 11：竄改隱藏價格欄位", "category": "商業邏輯漏洞", "points": 100, "flag": "FLAG{11_HIDDEN_PRICE_TAMPERING}", "hint": "在「設備採購」頁面按 F12 檢查表單，將 <input type='hidden' name='price' value='15000'> 的 value 改成 1 後送出。"},
-    {"id": 12, "title": "題目 12：負數數量結帳漏洞", "category": "商業邏輯漏洞", "points": 100, "flag": "FLAG{12_NEGATIVE_QUANTITY_LOGIC}", "hint": "在「設備採購」頁面將購買數量輸入負數（例如 -1）再按確認結帳。"},
-    {"id": 13, "title": "題目 13：檢視 HTTP 回應標頭", "category": "資訊蒐集", "points": 100, "flag": "FLAG{13_HTTP_RESPONSE_HEADER_LEAK}", "hint": "打開 F12 -> Network 分頁，重新整理靶機首頁並點擊第一筆請求，查看 Response Headers 中的 X-Debug-Flag。"},
-    {"id": 14, "title": "題目 14：偽造 User-Agent 標頭", "category": "HTTP 標頭偽造", "points": 100, "flag": "FLAG{14_USER_AGENT_SPOOFING}", "hint": "在 F12 -> Network conditions 取消勾選 Use browser default，將 User-Agent 改為 AdminBrowser/1.0 後重整頁面。"},
-    {"id": 15, "title": "題目 15：HTTP 請求方法竄改", "category": "存取控制漏洞", "points": 100, "flag": "FLAG{15_HTTP_METHOD_TAMPERING}", "hint": "在「API測試」頁面按 F12 開啟 Console，輸入 fetch('/target/api_methods', {method:'PUT'}).then(r=>r.text()).then(h=>document.body.innerHTML=h)"},
-    {"id": 16, "title": "題目 16：開放式重新導向 (Open Redirect)", "category": "網址參數安全", "points": 100, "flag": "FLAG{16_OPEN_REDIRECT_URL_PARAM}", "hint": "在「跳轉中心」頁面將網址列的 ?next=/target/ 修改為 ?next=https://example.com。"},
-    {"id": 17, "title": "題目 17：Base64 編碼還原解碼", "category": "基礎編碼與密碼學", "points": 100, "flag": "FLAG{17_BASE64_DECODE_BASICS}", "hint": "複製「編碼保險箱」中的 Base64 字串，在 F12 Console 輸入 atob('字串') 還原。"},
-    {"id": 18, "title": "題目 18：尋找外洩的環境設定檔 (.env)", "category": "敏感檔案暴露", "points": 100, "flag": "FLAG{18_EXPOSED_ENV_CONFIG}", "hint": "在網址列直接造訪靶機路徑下的 /target/.env 檔案。"},
-    {"id": 19, "title": "題目 19：前端 JavaScript 寫死金鑰", "category": "資訊蒐集", "points": 100, "flag": "FLAG{19_HARDCODED_JS_SECRET}", "hint": "在「前端腳本」頁面按 F12 檢視原始碼中的 <script> 區塊，即可看到寫死的 INTERNAL_API_TOKEN。"},
-    {"id": 20, "title": "題目 20：弱密碼 PIN 碼猜測", "category": "身分驗證漏洞", "points": 100, "flag": "FLAG{20_WEAK_PIN_BRUTEFORCE}", "hint": "在「禮券兌換」頁面輸入常見弱密碼 1234 即可通過驗證。"}
+    {
+        "id": 1,
+        "title": "題目 1：檢視網頁原始碼",
+        "category": "資訊蒐集",
+        "points": 100,
+        "flag": "FLAG{01_HTML_SOURCE_CODE_INSPECT}",
+        "hints": [
+            "提示 1（目標位置）：請前往靶機網站首頁（/target/），答案並未直接顯示在畫面上。",
+            "提示 2（核心觀念）：網頁畫面背後是由 HTML 程式碼構成的，工程師有時會留下只有看程式碼才看得到的備忘錄。",
+            "提示 3（操作工具）：在網頁空白處按滑鼠右鍵，選擇「檢視網頁原始碼」（或按快捷鍵 Ctrl+U / F12）。",
+            "提示 4（尋找特徵）：HTML 註解是以 <!-- 開頭、--> 結尾的綠色文字，請在首頁原始碼上半部尋找。",
+            "提示 5（完整解法）：檢視 /target/ 原始碼，在 <h1> 標籤上方即可看到註解內的 FLAG{01_HTML_SOURCE_CODE_INSPECT}。"
+        ]
+    },
+    {
+        "id": 2,
+        "title": "題目 2：SQL 注入繞過登入",
+        "category": "SQL Injection",
+        "points": 100,
+        "flag": "FLAG{02_SQL_INJECTION_LOGIN_MASTER}",
+        "hints": [
+            "提示 1（目標位置）：請點擊靶機右上角的「員工登入」（/target/login）。",
+            "提示 2（核心觀念）：後端資料庫直接把你輸入的帳號密碼字串拼進 SQL 查詢指令中，沒有做特殊符號過濾。",
+            "提示 3（語法原理）：在 SQL 語法裡，單引號 ' 可以提早結束文字欄位，OR '1'='1' 則能讓條件永遠成立。",
+            "提示 4（註解符號）：在 SQL 裡輸入兩個減號加空格（-- ）可以把後面的密碼檢查語法全部註解忽略掉。",
+            "提示 5（完整解法）：在帳號欄位輸入 admin' OR '1'='1' -- 密碼隨便輸入（例如 123）按下登入即可取得 Flag。"
+        ]
+    },
+    {
+        "id": 3,
+        "title": "題目 3：尋找隱藏的網站地圖",
+        "category": "資訊蒐集",
+        "points": 100,
+        "flag": "FLAG{03_ROBOTS_TXT_DISCOVERY}",
+        "hints": [
+            "提示 1（核心觀念）：網站管理員常會在網站根目錄放一個純文字檔，用來告訴 Google 等搜尋引擎哪些資料夾不要收錄。",
+            "提示 2（檔案名稱）：這個標準檔案的名稱與「機器人（robots）」有關，副檔名為 .txt。",
+            "提示 3（網址路徑）：請嘗試在瀏覽器網址列的靶機路徑 /target/ 後面直接加上 robots.txt。",
+            "提示 4（觀察內容）：開啟 /target/robots.txt 後，觀察 Disallow 欄位寫了哪個秘密備份路徑，或直接看註解行。",
+            "提示 5（完整解法）：直接造訪 /target/robots.txt（或 /target/secret_backup_2026/）即可看到 FLAG{03_ROBOTS_TXT_DISCOVERY}。"
+        ]
+    },
+    {
+        "id": 4,
+        "title": "題目 4：越權存取他人資料 (IDOR)",
+        "category": "存取控制漏洞",
+        "points": 100,
+        "flag": "FLAG{04_IDOR_PROFILE_PEEKING}",
+        "hints": [
+            "提示 1（前置步驟）：先用一般員工測試帳號 alice（密碼 alice123）登入靶機系統。",
+            "提示 2（觀察網址）：登入成功進入「個人資料」頁面後，仔細看瀏覽器上方的網址列參數。",
+            "提示 3（漏洞原理）：網址列出現了 ?user_id=2，代表系統直接依照網址上的數字編號去撈取員工資料，卻沒檢查是不是本人。",
+            "提示 4（測試方向）：alice 是 2 號員工，1 號是 admin，那 VIP 老闆可能是幾號呢？試著修改網址上的數字。",
+            "提示 5（完整解法）：將網址列改為 /target/profile?user_id=3 並按下 Enter，即可看到 vip_boss 的個人機密備忘錄。"
+        ]
+    },
+    {
+        "id": 5,
+        "title": "題目 5：聯合查詢撈取機密資料",
+        "category": "SQL Injection",
+        "points": 100,
+        "flag": "FLAG{05_UNION_SQLI_DATA_DUMP}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「產品查詢」（/target/products），注意頁面最下方的資料庫備註提示。",
+            "提示 2（關鍵資訊）：備註告訴我們機密資料表名稱為 secrets，裡面的欄位名稱叫做 secret_key。",
+            "提示 3（語法原理）：在 SQL 中可以使用 UNION SELECT 把另一張資料表的查詢結果合併顯示在原本的表格下方。",
+            "提示 4（欄位對齊）：原本產品表格有「名稱、價格、說明」共 3 個欄位，所以 UNION SELECT 後面也要剛好放 3 個項目。",
+            "提示 5（完整解法）：在產品搜尋框輸入 ' UNION SELECT secret_key, 1, 1 FROM secrets -- 並按搜尋即可撈出 Flag。"
+        ]
+    },
+    {
+        "id": 6,
+        "title": "題目 6：偽造管理員 Cookie",
+        "category": "身分驗證漏洞",
+        "points": 100,
+        "flag": "FLAG{06_COOKIE_BASE64_TAMPERING}",
+        "hints": [
+            "提示 1（目標位置）：試著直接點擊靶機導覽列最右側的「管理後台」（/target/admin_panel），會看到 403 存取拒絕。",
+            "提示 2（檢查憑證）：系統是透過瀏覽器儲存的 Cookie 來辨識你是不是 admin，請按 F12 開啟開發者工具。",
+            "提示 3（找到欄位）：在 F12 上方分頁選擇 Application（應用程式）-> 左側 Cookies，找到名為 user_role 的項目。",
+            "提示 4（編碼轉換）：目前的值 Z3Vlc3Q= 是 guest 的 Base64 編碼；請將 admin 轉成 Base64（在 Console 輸入 btoa('admin') 可得 YWRtaW4=）。",
+            "提示 5（完整解法）：將 Cookie 中 user_role 的 Value 雙擊修改為 YWRtaW4= 後，重新整理 /target/admin_panel 頁面即可通關。"
+        ]
+    },
+    {
+        "id": 7,
+        "title": "題目 7：儲存型跨站腳本攻擊 (XSS)",
+        "category": "XSS",
+        "points": 100,
+        "flag": "FLAG{07_STORED_XSS_EXECUTION}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「留言板」（/target/guestbook）。",
+            "提示 2（漏洞原理）：留言板直接把使用者輸入的內容當成網頁 HTML 渲染出來，沒有過濾危險標籤。",
+            "提示 3（測試標籤）：在 HTML 中，可以使用 <script>...</script> 標籤來嵌入並執行 JavaScript 程式碼。",
+            "提示 4（常用語法）：資安檢測最經典的 XSS 測試字串是讓瀏覽器跳出視窗：alert(1)。",
+            "提示 5（完整解法）：在留言內容輸入 <script>alert(1)</script> 並送出留言，頁面上方即會顯示 Flag。"
+        ]
+    },
+    {
+        "id": 8,
+        "title": "題目 8：作業系統指令注入",
+        "category": "Command Injection",
+        "points": 100,
+        "flag": "FLAG{08_COMMAND_INJECTION_SHELL}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「網路診斷」（/target/ping），這是一個呼叫伺服器執行 ping 指令的工具。",
+            "提示 2（正常測試）：先輸入 8.8.8.8 測試，觀察畫面印出的執行指令格式：ping -c 1 8.8.8.8。",
+            "提示 3（指令串接）：在 Linux 系統的終端機中，分號 ; 可以用來分隔兩道指令，讓第一道執行完接著執行第二道。",
+            "提示 4（列出檔案）：常見用來查看目錄下有哪些檔案的 Linux 指令是 ls（或 dir）。",
+            "提示 5（完整解法）：在輸入框填入 8.8.8.8; ls 並點擊開始測試，即可在輸出結果中看到機密檔案內容與 Flag。"
+        ]
+    },
+    {
+        "id": 9,
+        "title": "題目 9：路徑遍歷讀取機密檔",
+        "category": "Path Traversal",
+        "points": 100,
+        "flag": "FLAG{09_PATH_TRAVERSAL_FILE_READ}",
+        "hints": [
+            "提示 1（目標位置）：點擊靶機導覽列的「文件下載」（/target/download?file=manual.txt）。",
+            "提示 2（觀察網址）：網址列上的 ?file=manual.txt 代表伺服器正在讀取名為 manual.txt 的檔案。",
+            "提示 3（目錄跳轉）：在作業系統路徑中，兩個點加斜線 ../ 代表「回到上一層資料夾」。",
+            "提示 4（猜測檔名）：通常網站的奪旗機密檔案會放在上層目錄並命名為 flag.txt。",
+            "提示 5（完整解法）：將網址列參數修改為 /target/download?file=../flag.txt 並送出即可讀取到 Flag。"
+        ]
+    },
+    {
+        "id": 10,
+        "title": "題目 10：模板注入與除錯模式",
+        "category": "SSTI / 設定不當",
+        "points": 100,
+        "flag": "FLAG{10_TEMPLATE_INJECTION_BONUS}",
+        "hints": [
+            "提示 1（目標位置）：點擊靶機導覽列的「歡迎頁」（/target/greet?name=同學）。",
+            "提示 2（觀察參數）：畫面上顯示「你好，同學！」，文字直接來自網址列的 name= 參數。",
+            "提示 3（模板語法）：Python Flask 使用的 Jinja2 網頁模板引擎，會把雙大括號 {{ ... }} 裡面的算式直接計算出來。",
+            "提示 4（驗證漏洞）：試著把網址列的 name=同學 改成數學算式 name={{7*7}}，看看畫面會不會變成 49（或加上 &debug=true）。",
+            "提示 5（完整解法）：造訪 /target/greet?name={{7*7}}（或 /target/greet?name=同學&debug=true）即可觸發並獲得 Flag。"
+        ]
+    },
+    {
+        "id": 11,
+        "title": "題目 11：竄改隱藏價格欄位",
+        "category": "商業邏輯漏洞",
+        "points": 100,
+        "flag": "FLAG{11_HIDDEN_PRICE_TAMPERING}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「設備採購」（/target/shop_discount），商品定價為 $15,000 元。",
+            "提示 2（檢查表單）：畫面上只能輸入數量，但結帳時商品單價其實是透過「隱藏欄位（hidden input）」一起送給伺服器的。",
+            "提示 3（開啟工具）：在結帳按鈕上按滑鼠右鍵 $ightarrow$「檢查（Inspect）」，打開 F12 Elements 面板查看 <form> 內部。",
+            "提示 4（修改數值）：找到 <input type="hidden" name="price" value="15000">，雙擊 15000 把它改成 1。",
+            "提示 5（完整解法）：將隱藏的 price 欄位改為 1（只要小於 15000 且大於等於 0）後，點擊「確認結帳」即可取得 Flag。"
+        ]
+    },
+    {
+        "id": 12,
+        "title": "題目 12：負數數量結帳漏洞",
+        "category": "商業邏輯漏洞",
+        "points": 100,
+        "flag": "FLAG{12_NEGATIVE_QUANTITY_LOGIC}",
+        "hints": [
+            "提示 1（目標位置）：同樣在靶機的「設備採購」（/target/shop_discount）頁面，這次不需要動用 F12。",
+            "提示 2（商業邏輯）：總金額計算公式為「單價 × 購買數量」，如果系統沒有檢查數量必須大於 0 會發生什麼事？",
+            "提示 3（異常測試）：試著在購買數量輸入框中填入「負數」。",
+            "提示 4（輸入數值）：將原本的數量 1 刪除，直接輸入 -1（或任何負整數）。",
+            "提示 5（完整解法）：在購買數量欄位輸入 -1 後點擊「確認結帳」，總金額變成 -$15,000 元即可觸發漏洞並取得 Flag。"
+        ]
+    },
+    {
+        "id": 13,
+        "title": "題目 13：檢視 HTTP 回應標頭",
+        "category": "資訊蒐集",
+        "points": 100,
+        "flag": "FLAG{13_HTTP_RESPONSE_HEADER_LEAK}",
+        "hints": [
+            "提示 1（核心觀念）：瀏覽器與伺服器溝通時，除了網頁畫面本身，還會交換許多看不見的「HTTP 標頭（Headers）」資訊。",
+            "提示 2（開啟工具）：請在靶機首頁（/target/）按下 F12，切換到「Network（網路）」分頁。",
+            "提示 3（重新擷取）：在 Network 分頁開啟的狀態下，按 F5 重新整理網頁，列表中會出現第一筆首頁的連線紀錄。",
+            "提示 4（查看標頭）：點擊該筆紀錄，在右側面板選擇「Headers」$ightarrow$ 向下捲動查看「Response Headers（回應標頭）」。",
+            "提示 5（完整解法）：在 Response Headers 中尋找以 X- 開頭的自訂除錯標頭 X-Debug-Flag，其值即為 Flag。"
+        ]
+    },
+    {
+        "id": 14,
+        "title": "題目 14：偽造 User-Agent 標頭",
+        "category": "HTTP 標頭偽造",
+        "points": 100,
+        "flag": "FLAG{14_USER_AGENT_SPOOFING}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「瀏覽器檢查」（/target/user_agent_check），頁面提示只允許 AdminBrowser/1.0 存取。",
+            "提示 2（核心觀念）：網站是透過請求標頭中的 User-Agent 字串來判斷你用的是 Chrome、Safari 還是手機瀏覽器。",
+            "提示 3（開啟工具）：按 F12 開啟開發者工具，按 Ctrl+Shift+P（Mac 為 Cmd+Shift+P）輸入「Network conditions」並開啟它。",
+            "提示 4（修改設定）：在下方出現的 Network conditions 面板中，取消勾選 User-Agent 旁的「Use browser default」。",
+            "提示 5（完整解法）：在自訂輸入框填入 AdminBrowser/1.0，接著按 F5 重新整理頁面即可通過檢查並獲得 Flag。"
+        ]
+    },
+    {
+        "id": 15,
+        "title": "題目 15：HTTP 請求方法竄改",
+        "category": "存取控制漏洞",
+        "points": 100,
+        "flag": "FLAG{15_HTTP_METHOD_TAMPERING}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「API測試」（/target/api_methods），頁面顯示目前使用的是 GET 方法。",
+            "提示 2（題目要求）：頁面提示此端點僅接受 PUT 或 DELETE 請求方法，但一般瀏覽器網址列只能發送 GET 請求。",
+            "提示 3（使用工具）：我們可以直接利用瀏覽器 F12 的「Console（主控台）」執行 JavaScript 的 fetch() 函式來發送自訂請求。",
+            "提示 4（語法提示）：在 Console 輸入 fetch('/target/api_methods', {method: 'PUT'}).then(r => r.text()).then(t => console.log(t))。",
+            "提示 5（完整解法）：執行上述 fetch PUT 指令後，在 Console 印出的回應 HTML 中即可找到 FLAG{15_HTTP_METHOD_TAMPERING}。"
+        ]
+    },
+    {
+        "id": 16,
+        "title": "題目 16：開放式重新導向 (Open Redirect)",
+        "category": "網址參數安全",
+        "points": 100,
+        "flag": "FLAG{16_OPEN_REDIRECT_URL_PARAM}",
+        "hints": [
+            "提示 1（目標位置）：點擊靶機導覽列的「跳轉中心」（/target/redirect_page?next=/target/）。",
+            "提示 2（觀察網址）：網址列中有一個 ?next=/target/ 參數，用來指定跳轉的目標頁面。",
+            "提示 3（漏洞原理）：若網站未檢查 next 參數是否為自家網域，駭客就能把網址改成釣魚網站誘騙使用者點擊。",
+            "提示 4（測試方式）：試著把網址列中 next= 後面的路徑改成一個完整的外部網址（例如 https://example.com）。",
+            "提示 5（完整解法）：造訪 /target/redirect_page?next=https://example.com 即可觸發檢測並取得 Flag。"
+        ]
+    },
+    {
+        "id": 17,
+        "title": "題目 17：Base64 編碼還原解碼",
+        "category": "基礎編碼與密碼學",
+        "points": 100,
+        "flag": "FLAG{17_BASE64_DECODE_BASICS}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「編碼保險箱」（/target/encoding_vault），複製黑框內的英文數字字串。",
+            "提示 2（核心觀念）：結尾常帶有 = 號、由大小寫英數字組成的字串通常是 Base64 編碼，這只是格式轉換而非加密。",
+            "提示 3（解碼工具）：你可以直接用瀏覽器 F12 的 Console（主控台）進行解碼，不需額外安裝軟體。",
+            "提示 4（解碼函式）：在 JavaScript 中，atob('編碼字串') 負責把 Base64 還原為原始文字（Ascii to Binary）。",
+            "提示 5（完整解法）：在 F12 Console 輸入 atob('RkxBR3sxN19CQVNFNjRfREVDT0RFX0JBU0lDU30=') 按 Enter 即可看到明文 Flag。"
+        ]
+    },
+    {
+        "id": 18,
+        "title": "題目 18：尋找外洩的環境設定檔 (.env)",
+        "category": "敏感檔案暴露",
+        "points": 100,
+        "flag": "FLAG{18_EXPOSED_ENV_CONFIG}",
+        "hints": [
+            "提示 1（核心觀念）：現代網站開發時，常把資料庫密碼與系統金鑰存放在一個以點號開頭的隱藏環境設定檔中。",
+            "提示 2（檔案名稱）：這個常見設定檔的全名是 environment 的縮寫，叫做 .env。",
+            "提示 3（伺服器疏失）：若網站伺服器未設定禁止讀取隱藏檔，任何人都能直接透過網址下載它。",
+            "提示 4（網址路徑）：請在瀏覽器網址列的靶機路徑 /target/ 後面直接輸入 .env。",
+            "提示 5（完整解法）：直接造訪 /target/.env 即可在純文字設定內容中看到 BACKUP_FLAG=FLAG{18_EXPOSED_ENV_CONFIG}。"
+        ]
+    },
+    {
+        "id": 19,
+        "title": "題目 19：前端 JavaScript 寫死金鑰",
+        "category": "資訊蒐集",
+        "points": 100,
+        "flag": "FLAG{19_HARDCODED_JS_SECRET}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「前端腳本」（/target/js_secret），畫面上只顯示「狀態：正常運行中 (v2.0)」。",
+            "提示 2（核心觀念）：所有在瀏覽器端執行的 JavaScript 程式碼都會完整下載到使用者的電腦裡，無法真正保密。",
+            "提示 3（檢視程式碼）：請在該頁面按右鍵「檢視網頁原始碼」（Ctrl+U）或開啟 F12 Elements 面板。",
+            "提示 4（尋找標籤）：在網頁原始碼下方尋找 <script> 與 </script> 之間的程式碼區塊。",
+            "提示 5（完整解法）：在 <script> 區塊中即可看到寫死的變數 const INTERNAL_API_TOKEN = "FLAG{19_HARDCODED_JS_SECRET}"。"
+        ]
+    },
+    {
+        "id": 20,
+        "title": "題目 20：弱密碼 PIN 碼猜測",
+        "category": "身分驗證漏洞",
+        "points": 100,
+        "flag": "FLAG{20_WEAK_PIN_BRUTEFORCE}",
+        "hints": [
+            "提示 1（目標位置）：前往靶機的「禮券兌換」（/target/coupon），需要輸入 4 位數 PIN 碼。",
+            "提示 2（核心觀念）：許多系統在測試階段會使用極度常見的 4 位數弱密碼，且未限制錯誤嘗試次數。",
+            "提示 3（常見組合）：全世界最常被使用的 4 位數密碼是連續的四個數字（例如 0000 或 1234）。",
+            "提示 4（直接測試）：試著輸入鍵盤上最順手的 1234 進行兌換。",
+            "提示 5（完整解法）：在 PIN 碼欄位輸入 1234（或 0420）並點擊「立即兌換」即可解鎖 Flag。"
+        ]
+    }
 ]
 
 # --- Firestore Helper Functions ---
-def get_admin_password():
+def get_system_config():
+    """Returns dict with 'admin_password' and 'visible_hints' (map of str(cid) -> list of 1-based hint indices)."""
+    default_visible = {str(ch['id']): [1] for ch in CHALLENGES}  # Default: show Hint 1 for each challenge
     if not db:
-        return DEFAULT_ADMIN_PASSWORD
+        return {'admin_password': DEFAULT_ADMIN_PASSWORD, 'visible_hints': default_visible}
     doc_ref = db.collection('ctf_settings').document('config')
     doc = doc_ref.get()
     if doc.exists:
-        return doc.to_dict().get('admin_password', DEFAULT_ADMIN_PASSWORD)
-    doc_ref.set({'admin_password': DEFAULT_ADMIN_PASSWORD})
-    return DEFAULT_ADMIN_PASSWORD
+        d = doc.to_dict()
+        pwd = d.get('admin_password', DEFAULT_ADMIN_PASSWORD)
+        vh = d.get('visible_hints')
+        if vh is None:
+            vh = default_visible
+            doc_ref.set({'visible_hints': vh}, merge=True)
+        return {'admin_password': pwd, 'visible_hints': vh}
+    doc_ref.set({'admin_password': DEFAULT_ADMIN_PASSWORD, 'visible_hints': default_visible})
+    return {'admin_password': DEFAULT_ADMIN_PASSWORD, 'visible_hints': default_visible}
+
+def get_admin_password():
+    return get_system_config()['admin_password']
 
 def set_admin_password(new_pwd):
     if db:
         db.collection('ctf_settings').document('config').set({'admin_password': new_pwd}, merge=True)
 
+def save_visible_hints(visible_hints_dict):
+    if db:
+        db.collection('ctf_settings').document('config').set({'visible_hints': visible_hints_dict}, merge=True)
+
 def get_student_doc_ref(student_name):
     return db.collection('ctf_students').document(student_name)
 
+def build_public_scoreboard():
+    """Fetches all students/groups progress & score for both students (public view) and admin."""
+    if not db:
+        return []
+    docs = db.collection('ctf_students').stream()
+    board = []
+    max_score = sum(ch['points'] for ch in CHALLENGES)
+    total_ch = len(CHALLENGES)
+    for doc in docs:
+        d = doc.to_dict()
+        name = d.get('name', doc.id)
+        sid = d.get('student_id', '')
+        stime = d.get('start_time', now_tw_str())
+        ltime = d.get('last_submit_time', stime)
+        raw_subs = d.get('submissions', {}) or {}
+        raw_wrongs = d.get('wrong_attempts', {}) or {}
+
+        s_ids = []
+        for k in raw_subs.keys():
+            try:
+                s_ids.append(int(k))
+            except ValueError:
+                pass
+        s_ids.sort()
+
+        total_wrong = 0
+        for v in raw_wrongs.values():
+            try:
+                total_wrong += int(v.get('wrong_count', 0))
+            except (ValueError, AttributeError):
+                pass
+
+        score = sum(ch['points'] for ch in CHALLENGES if ch['id'] in s_ids)
+        start_dt = datetime.strptime(stime, "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TW)
+        if s_ids:
+            last_dt = datetime.strptime(ltime, "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TW)
+            duration_sec = max(0, int((last_dt - start_dt).total_seconds()))
+        else:
+            duration_sec = max(0, int((datetime.now(TZ_TW) - start_dt).total_seconds()))
+        mins, secs = divmod(duration_sec, 60)
+
+        board.append({
+            "name": name,
+            "student_id": sid,
+            "score": score,
+            "max_score": max_score,
+            "solved_count": len(s_ids),
+            "total_challenges": total_ch,
+            "solved_ids": s_ids,
+            "total_wrong_count": total_wrong,
+            "duration_str": f"{mins} 分 {secs} 秒",
+            "duration_sec": duration_sec,
+            "last_submit_time": ltime if s_ids else "尚未解題"
+        })
+    board.sort(key=lambda x: (-x['score'], x['duration_sec'], x['total_wrong_count']))
+    return board
+
 # ==============================================================================
-# PART 1: CTF SCOREBOARD & LEARNING PORTFOLIO ROUTES (Root: /, /arena, /admin)
+# PART 1: CTF SCOREBOARD & LEARNING PORTFOLIO ROUTES (Root: /, /arena, /scoreboard, /admin)
 # ==============================================================================
 
 @app.route('/', methods=['GET', 'POST'])
@@ -119,6 +450,18 @@ def index():
             session['student_name'] = name
             return redirect(url_for('arena'))
     return render_template('ctf/start.html')
+
+@app.route('/scoreboard')
+def public_scoreboard():
+    if not db:
+        return f"<h3>系統尚未完成 Firebase 連線設定</h3><p>{firebase_init_error}</p>", 500
+    board = build_public_scoreboard()
+    current_student = session.get('student_name', '')
+    return render_template('ctf/scoreboard.html',
+                           leaderboard=board,
+                           challenges=CHALLENGES,
+                           total_challenges=len(CHALLENGES),
+                           current_student=current_student)
 
 @app.route('/arena', methods=['GET', 'POST'])
 def arena():
@@ -227,10 +570,27 @@ def arena():
     start_dt = datetime.strptime(start_time_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_TW)
     elapsed_seconds = max(0, int((datetime.now(TZ_TW) - start_dt).total_seconds()))
 
-    public_challenges = [
-        {"id": ch["id"], "title": ch["title"], "category": ch["category"], "points": ch["points"]}
-        for ch in CHALLENGES
-    ]
+    # Fetch teacher-controlled visible hints
+    sys_cfg = get_system_config()
+    visible_hints_cfg = sys_cfg.get('visible_hints', {})
+
+    public_challenges = []
+    for ch in CHALLENGES:
+        allowed_nums = visible_hints_cfg.get(str(ch["id"]), [])
+        shown_hints = []
+        for idx in sorted(allowed_nums):
+            if 1 <= idx <= len(ch["hints"]):
+                shown_hints.append({"num": idx, "text": ch["hints"][idx - 1]})
+        public_challenges.append({
+            "id": ch["id"],
+            "title": ch["title"],
+            "category": ch["category"],
+            "points": ch["points"],
+            "shown_hints": shown_hints
+        })
+
+    # Fetch live class leaderboard so students can view other groups' progress & scores
+    class_leaderboard = build_public_scoreboard()
 
     return render_template('ctf/arena.html',
                            student_name=student_name,
@@ -247,6 +607,7 @@ def arena():
                            max_score=max_score,
                            start_time=start_time_str,
                            elapsed_seconds=elapsed_seconds,
+                           class_leaderboard=class_leaderboard,
                            msg=msg,
                            msg_type=msg_type)
 
@@ -304,10 +665,11 @@ def admin():
     if not db:
         return f"<h3>系統尚未完成 Firebase 連線設定</h3><p>{firebase_init_error}</p>", 500
 
+    sys_cfg = get_system_config()
     error = None
     if request.method == 'POST':
         pwd = request.form.get('password', '')
-        if pwd == get_admin_password():
+        if pwd == sys_cfg['admin_password']:
             session['is_admin'] = True
         else:
             error = "管理員密碼錯誤！"
@@ -317,6 +679,7 @@ def admin():
 
     msg = session.pop('admin_msg', None)
     msg_type = session.pop('admin_msg_type', 'success')
+    visible_hints_cfg = sys_cfg.get('visible_hints', {})
 
     docs = db.collection('ctf_students').stream()
     leaderboard = []
@@ -425,9 +788,52 @@ def admin():
     return render_template('ctf/admin_dashboard.html',
                            leaderboard=leaderboard,
                            challenges=CHALLENGES,
+                           visible_hints_cfg=visible_hints_cfg,
                            total_challenges=len(CHALLENGES),
                            msg=msg,
                            msg_type=msg_type)
+
+@app.route('/admin/update_hints', methods=['POST'])
+def admin_update_hints():
+    if not session.get('is_admin') or not db:
+        return redirect(url_for('admin'))
+
+    action = request.form.get('bulk_action', 'save')
+    new_visible = {}
+
+    if action == 'hide_all':
+        for ch in CHALLENGES:
+            new_visible[str(ch['id'])] = []
+        session['admin_msg'] = "🙈 已隱藏所有題目的提示（學生端目前不會看到任何提示）。"
+    elif action == 'show_1':
+        for ch in CHALLENGES:
+            new_visible[str(ch['id'])] = [1]
+        session['admin_msg'] = "💡 已設定所有題目僅開放「第 1 階段提示」。"
+    elif action == 'show_1_2':
+        for ch in CHALLENGES:
+            new_visible[str(ch['id'])] = [1, 2]
+        session['admin_msg'] = "💡 已設定所有題目開放「第 1～2 階段提示」。"
+    elif action == 'show_1_3':
+        for ch in CHALLENGES:
+            new_visible[str(ch['id'])] = [1, 2, 3]
+        session['admin_msg'] = "💡 已設定所有題目開放「第 1～3 階段提示」。"
+    elif action == 'show_all':
+        for ch in CHALLENGES:
+            new_visible[str(ch['id'])] = [1, 2, 3, 4, 5]
+        session['admin_msg'] = "🔓 已開放所有題目的全部 5 個提示！"
+    else:
+        for ch in CHALLENGES:
+            cid = ch['id']
+            selected = []
+            for h_idx in range(1, 6):
+                if request.form.get(f'hint_{cid}_{h_idx}'):
+                    selected.append(h_idx)
+            new_visible[str(cid)] = selected
+        session['admin_msg'] = "✅ 已儲存各題個別開放的提示設定！學生重新整理後即可看到更新。"
+
+    save_visible_hints(new_visible)
+    session['admin_msg_type'] = "success"
+    return redirect(url_for('admin'))
 
 @app.route('/admin/change_password', methods=['POST'])
 def admin_change_password():
@@ -475,7 +881,6 @@ def logout():
 # ==============================================================================
 
 def get_target_mem_db():
-    """Creates an in-memory SQLite database per request (Vercel read-only filesystem safe)."""
     conn = sqlite3.connect(':memory:')
     c = conn.cursor()
     c.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password TEXT, role TEXT, note TEXT)")
@@ -504,7 +909,10 @@ def target_index():
 
 @app.route('/target/robots.txt')
 def target_robots():
-    content = "User-agent: *\nDisallow: /target/secret_backup_2026/\n# FLAG{03_ROBOTS_TXT_DISCOVERY}\n"
+    content = "User-agent: *
+Disallow: /target/secret_backup_2026/
+# FLAG{03_ROBOTS_TXT_DISCOVERY}
+"
     resp = make_response(content)
     resp.mimetype = "text/plain"
     return resp
@@ -588,7 +996,6 @@ def target_admin_panel():
 
 @app.route('/target/guestbook', methods=['GET', 'POST'])
 def target_guestbook():
-    # Serverless-safe in-session + current render XSS demo
     comments = session.get('guestbook_comments', [
         ['系統管理員', '歡迎大家在留言板分享學習心得！']
     ])
@@ -609,16 +1016,21 @@ def target_ping():
     if request.method == 'POST':
         host = request.form.get('host', '')
         if ';' in host or '&' in host or '|' in host:
-            output = f"正在執行: ping -c 1 {host}\n64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms\n[系統機密檔案 /flag08.txt 內容]: FLAG{{08_COMMAND_INJECTION_SHELL}}"
+            output = f"正在執行: ping -c 1 {host}
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.045 ms
+[系統機密檔案 /flag08.txt 內容]: FLAG{{08_COMMAND_INJECTION_SHELL}}"
         else:
-            output = f"正在執行: ping -c 1 {host}\n64 bytes from {host}: icmp_seq=1 ttl=64 time=0.120 ms"
+            output = f"正在執行: ping -c 1 {host}
+64 bytes from {host}: icmp_seq=1 ttl=64 time=0.120 ms"
     return render_template('target/ping.html', output=output, host=host)
 
 @app.route('/target/download')
 def target_download():
     filename = request.args.get('file', 'manual.txt')
-    if '../' in filename or '..\\' in filename or 'flag' in filename.lower():
-        return "=== 系統機密檔案 ===\nFLAG{09_PATH_TRAVERSAL_FILE_READ}\n恭喜你成功利用路徑遍歷讀取到上層目錄的機密檔案！"
+    if '../' in filename or '..\' in filename or 'flag' in filename.lower():
+        return "=== 系統機密檔案 ===
+FLAG{09_PATH_TRAVERSAL_FILE_READ}
+恭喜你成功利用路徑遍歷讀取到上層目錄的機密檔案！"
     return f"檔案內容 ({filename})：這是一份公開的使用者操作手冊。"
 
 @app.route('/target/greet')
@@ -687,11 +1099,16 @@ def target_encoding_vault():
 @app.route('/target/.env')
 def target_dot_env():
     content = (
-        "APP_ENV=production\n"
-        "DB_HOST=127.0.0.1\n"
-        "DB_USER=root\n"
-        "DB_PASS=SuperSecretDB2026\n"
-        "BACKUP_FLAG=FLAG{18_EXPOSED_ENV_CONFIG}\n"
+        "APP_ENV=production
+"
+        "DB_HOST=127.0.0.1
+"
+        "DB_USER=root
+"
+        "DB_PASS=SuperSecretDB2026
+"
+        "BACKUP_FLAG=FLAG{18_EXPOSED_ENV_CONFIG}
+"
     )
     resp = make_response(content)
     resp.mimetype = "text/plain"

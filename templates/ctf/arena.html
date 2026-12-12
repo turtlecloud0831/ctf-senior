@@ -5,13 +5,15 @@
     <title>CTF 答題區 - {{ student_name }}</title>
     <style>
         body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-        .container { max-width: 1080px; margin: auto; }
+        .container { max-width: 1120px; margin: auto; }
         .header { background: #1e293b; padding: 20px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
         .stat-box { background: #0f172a; padding: 10px 18px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
         .stat-val { font-size: 1.4em; font-weight: bold; color: #38bdf8; }
         .target-banner { background: linear-gradient(90deg, #1e3a8a, #0f172a); border: 1px solid #3b82f6; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .btn-target { background: #f59e0b; color: #0f172a; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; display: inline-block; }
+        .btn-target { background: #f59e0b; color: #0f172a; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; display: inline-block; }
         .btn-target:hover { background: #d97706; }
+        .btn-rank { background: #0891b2; color: white; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; display: inline-block; border: none; cursor: pointer; font-size: 0.95em; }
+        .btn-rank:hover { background: #0e7490; }
         .submit-box { background: #1e293b; padding: 25px; border-radius: 10px; margin-bottom: 25px; border: 1px solid #334155; }
         .submit-row { display: flex; gap: 10px; flex-wrap: wrap; }
         select { padding: 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 15px; min-width: 280px; cursor: pointer; }
@@ -22,12 +24,17 @@
         .success { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
         .error { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
         .warning { background: #78350f; color: #fcd34d; border: 1px solid #f59e0b; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 15px; margin-bottom: 35px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; margin-bottom: 35px; }
         .card { background: #1e293b; padding: 18px; border-radius: 8px; border-left: 5px solid #475569; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
         .card:hover { transform: translateY(-2px); border-color: #38bdf8; }
         .card.solved { border-left-color: #10b981; background: #132a24; cursor: default; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8em; background: #334155; color: #cbd5e1; }
         .wrong-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.78em; background: #7f1d1d; color: #fca5a5; margin-left: 6px; }
+        .hints-area { margin-top: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px 12px; }
+        .hint-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85em; color: #fbbf24; font-weight: bold; cursor: pointer; }
+        .hint-list { margin-top: 8px; padding-left: 0; list-style: none; display: none; }
+        .hint-list.open { display: block; }
+        .hint-item { background: #1e293b; border-left: 3px solid #f59e0b; padding: 7px 10px; margin-bottom: 6px; border-radius: 4px; font-size: 0.86em; color: #e2e8f0; line-height: 1.45; }
         .note-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #334155; }
         .note-toggle { background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.85em; cursor: pointer; font-weight: bold; }
         .note-toggle:hover { background: #1d4ed8; }
@@ -37,6 +44,12 @@
         .note-form textarea { width: 100%; box-sizing: border-box; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 5px; padding: 8px; font-family: "Microsoft JhengHei", sans-serif; font-size: 0.9em; margin-bottom: 10px; resize: vertical; }
         .note-save-btn { background: #10b981; color: white; border: none; padding: 7px 14px; border-radius: 5px; font-size: 0.9em; cursor: pointer; font-weight: bold; }
         .note-preview { margin-top: 8px; font-size: 0.85em; color: #cbd5e1; background: #0f172a; padding: 8px 10px; border-radius: 5px; }
+        .class-board-box { background: #1e293b; border: 1px solid #0891b2; border-radius: 10px; padding: 22px; margin-bottom: 30px; }
+        .class-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92em; }
+        .class-table th { background: #0f172a; color: #38bdf8; padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
+        .class-table td { padding: 10px 12px; border-bottom: 1px solid #334155; }
+        .mini-prog-bg { background: #0f172a; border-radius: 8px; height: 14px; width: 100px; overflow: hidden; display: inline-block; vertical-align: middle; border: 1px solid #334155; }
+        .mini-prog-fill { background: #10b981; height: 100%; }
         .overall-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 10px; padding: 25px; margin-bottom: 30px; }
         .overall-box textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 12px; font-family: "Microsoft JhengHei", sans-serif; font-size: 15px; line-height: 1.6; margin: 10px 0 15px; resize: vertical; }
     </style>
@@ -45,8 +58,13 @@
     <div class="container">
         <div class="header">
             <div>
-                <h2 style="margin:0;">🛡️ 選手：{{ student_name }} ({{ student_id }})</h2>
-                <small style="color:#94a3b8;">報到時間：{{ start_time }} | <a href="/logout" style="color:#38bdf8;">切換帳號</a> | <a href="#overall-section" style="color:#fbbf24;">前往填寫整體心得</a></small>
+                <h2 style="margin:0;">🛡️ 選手／組別：{{ student_name }} ({{ student_id }})</h2>
+                <small style="color:#94a3b8;">
+                    報到時間：{{ start_time }} |
+                    <a href="/logout" style="color:#38bdf8;">切換帳號</a> |
+                    <a href="#class-board-section" style="color:#38bdf8;">查看各組進度與成績</a> |
+                    <a href="#overall-section" style="color:#fbbf24;">填寫整體心得</a>
+                </small>
             </div>
             <div style="display:flex; gap:12px; flex-wrap:wrap;">
                 <div class="stat-box">
@@ -71,9 +89,12 @@
         <div class="target-banner">
             <div>
                 <strong style="font-size:1.05em; color:#93c5fd;">🎯 演練標的網站：星辰科技內部入口網</strong>
-                <div style="color:#cbd5e1; font-size:0.88em; margin-top:3px;">請開啟靶機網站尋找暗藏的 20 個 FLAG{...}，找到後回到本頁面選擇題號送出驗證。</div>
+                <div style="color:#cbd5e1; font-size:0.88em; margin-top:3px;">請開啟靶機網站尋找暗藏的 20 個 FLAG{...}；若卡關可展開各題卡片中的「老師開放提示」。</div>
             </div>
-            <a href="/target/" target="_blank" class="btn-target">🚀 開啟演練靶機網站 (新分頁) ↗</a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="/scoreboard" target="_blank" class="btn-rank">🏆 全班即時排行榜 (獨立頁) ↗</a>
+                <a href="/target/" target="_blank" class="btn-target">🚀 開啟演練靶機網站 (新分頁) ↗</a>
+            </div>
         </div>
 
         <div class="submit-box" id="submit-section">
@@ -93,7 +114,7 @@
                 <input type="text" name="flag" id="flag_input" placeholder="請輸入該題找到的 Flag，格式：FLAG{...}" required>
                 <button type="submit">送出驗證</button>
             </form>
-            <small style="color:#94a3b8; display:block; margin-top:8px;">💡 點擊下方未破關題目卡片可自動選題；破關後可在該題卡片填寫單題解題過程，或捲動至最下方填寫「整體演練心得感想」。</small>
+            <small style="color:#94a3b8; display:block; margin-top:8px;">💡 點擊下方題目卡片可自動選題；各題卡片內會即時顯示老師目前開放的階段性提示（最多 5 階）。</small>
         </div>
 
         <h3>📋 演練任務清單（共 {{ challenges|length }} 題）</h3>
@@ -114,9 +135,33 @@
                 <h4 style="margin:10px 0 5px;">
                     {% if is_solved %}✅ {% else %}⬜ {% endif %}{{ ch.title }}
                 </h4>
+
+                <!-- 老師開放的階段性提示區塊 -->
+                <div class="hints-area" onclick="event.stopPropagation();">
+                    <div class="hint-header" onclick="toggleHints({{ ch.id }})">
+                        <span>
+                            {% if ch.shown_hints|length > 0 %}
+                                💡 老師已開放 {{ ch.shown_hints|length }} 個提示（點擊展開/收合）
+                            {% else %}
+                                🔒 老師尚未開放本題提示
+                            {% endif %}
+                        </span>
+                        {% if ch.shown_hints|length > 0 %}
+                            <span id="hint-arrow-{{ ch.id }}">▼</span>
+                        {% endif %}
+                    </div>
+                    {% if ch.shown_hints|length > 0 %}
+                        <ul class="hint-list" id="hint-list-{{ ch.id }}">
+                            {% for h in ch.shown_hints %}
+                                <li class="hint-item">{{ h.text }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
                 {% if is_solved %}
                     {% set info = solved_map[ch.id] %}
-                    <div style="color:#34d399; font-size:0.85em;">
+                    <div style="color:#34d399; font-size:0.85em; margin-top:10px;">
                         🕒 完成時間：{{ info.submitted_at }}
                     </div>
                     <div class="note-box" onclick="event.stopPropagation();">
@@ -155,10 +200,63 @@
                         </form>
                     </div>
                 {% else %}
-                    <div style="color:#94a3b8; font-size:0.85em;">尚未破關（點擊選取作答）</div>
+                    <div style="color:#94a3b8; font-size:0.85em; margin-top:8px;">尚未破關（點擊卡片選取作答）</div>
                 {% endif %}
             </div>
             {% endfor %}
+        </div>
+
+        <!-- 各組目前進度及成績即時看板（學生可見） -->
+        <div class="class-board-box" id="class-board-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <h3 style="margin:0; color:#38bdf8;">🏆 其他組別目前進度與成績一覽（共 {{ class_leaderboard|length }} 組參賽）</h3>
+                    <small style="color:#94a3b8;">重新整理頁面或送出答案時會同步更新全班最新排名與破關題號</small>
+                </div>
+                <a href="/scoreboard" target="_blank" class="btn-rank" style="padding:7px 14px; font-size:0.88em;">📊 開啟獨立大螢幕排行榜 ↗</a>
+            </div>
+            <table class="class-table">
+                <thead>
+                    <tr>
+                        <th>名次</th>
+                        <th>組別 / 學號</th>
+                        <th>參賽者 / 組名</th>
+                        <th>目前總分</th>
+                        <th>破關進度</th>
+                        <th>累計耗時</th>
+                        <th>已完成題號</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in class_leaderboard %}
+                    <tr {% if row.name == student_name %}style="background:#172554;"{% endif %}>
+                        <td><strong>#{{ loop.index }}</strong></td>
+                        <td>{{ row.student_id }}</td>
+                        <td>
+                            <strong>{{ row.name }}</strong>
+                            {% if row.name == student_name %}
+                                <span style="background:#2563eb; color:white; padding:2px 6px; border-radius:4px; font-size:0.75em; margin-left:4px;">我</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:#fbbf24; font-weight:bold;">{{ row.score }} 分</td>
+                        <td>
+                            <div class="mini-prog-bg">
+                                <div class="mini-prog-fill" style="width: {{ (row.solved_count / challenges|length * 100)|int }}%;"></div>
+                            </div>
+                            <span style="margin-left:6px;">{{ row.solved_count }}/{{ challenges|length }}</span>
+                        </td>
+                        <td>{{ row.duration_str }}</td>
+                        <td style="color:#6ee7b7; font-size:0.85em;">
+                            {% if row.solved_ids %}
+                                {{ row.solved_ids | join(', ') }}
+                            {% else %}
+                                <span style="color:#64748b;">尚未破關</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
 
         <div class="overall-box" id="overall-section">
@@ -186,6 +284,16 @@
             selectEl.value = id;
             document.getElementById('submit-section').scrollIntoView({ behavior: 'smooth' });
             document.getElementById('flag_input').focus();
+        }
+
+        function toggleHints(id) {
+            const listEl = document.getElementById('hint-list-' + id);
+            const arrowEl = document.getElementById('hint-arrow-' + id);
+            if (!listEl) return;
+            listEl.classList.toggle('open');
+            if (arrowEl) {
+                arrowEl.innerText = listEl.classList.contains('open') ? '▲' : '▼';
+            }
         }
 
         function toggleNoteForm(id) {

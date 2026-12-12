@@ -2,10 +2,10 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>管理者監控儀表板 - 演練進度、完成時間與錯誤統計</title>
+    <title>管理者監控儀表板 - 提示控制、演練進度與成績統計</title>
     <style>
         body { font-family: "Microsoft JhengHei", Arial, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; }
-        .container { max-width: 1280px; margin: auto; }
+        .container { max-width: 1340px; margin: auto; }
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
         table { width: 100%; border-collapse: collapse; background: #1e293b; border-radius: 8px; overflow: hidden; margin-bottom: 25px; }
         th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #334155; }
@@ -15,6 +15,7 @@
         .btn-danger { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
         .btn-primary { background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
         .btn-info { background: #0891b2; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-amber { background: #d97706; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
         .btn-note { background: #059669; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.85em; font-weight: bold; }
         .btn-note:hover { background: #047857; }
         .btn-sec { background: #475569; color: white; text-decoration: none; padding: 8px 14px; border-radius: 5px; display: inline-block; }
@@ -40,18 +41,22 @@
         .detail-table th { background: #334155; color: #93c5fd; padding: 10px; }
         .detail-table td { padding: 10px; border-bottom: 1px solid #334155; vertical-align: top; }
         .row-unsolved { opacity: 0.72; }
+        .hint-check-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; padding: 5px 8px; background: #0f172a; border-radius: 4px; font-size: 0.88em; }
+        .hint-check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; cursor: pointer; accent-color: #10b981; }
+        .bulk-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; padding: 12px; background: #0f172a; border-radius: 6px; align-items: center; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="top-bar">
             <div>
-                <h1 style="margin:0;">📊 資安攻防演練 - 雲端即時成績與作答明細監控看板（共 {{ total_challenges }} 題）</h1>
+                <h1 style="margin:0;">📊 資安攻防演練 - 教師監控與提示控制儀表板（共 {{ total_challenges }} 題）</h1>
                 <small style="color:#94a3b8;">資料即時同步至 Firebase Firestore | 每 15 秒自動重新整理（展開面板或檢視明細時暫停刷新）</small>
             </div>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <a href="/scoreboard" target="_blank" class="btn-sec">🏆 公開排行榜 ↗</a>
                 <a href="/target/" target="_blank" class="btn-sec">🎯 開啟靶機 ↗</a>
-                <button type="button" class="btn-info" onclick="togglePanel('hintsPanel')">💡 題目提示與解答 (僅管理者可見)</button>
+                <button type="button" class="btn-amber" onclick="togglePanel('hintsPanel')">💡 提示開放控制與標準解答 (5階)</button>
                 <button type="button" class="btn-primary" onclick="togglePanel('pwdPanel')">🔑 修改管理員密碼</button>
                 <form method="POST" action="/admin/reset" onsubmit="return confirm('確定要清空雲端資料庫中的所有學員紀錄嗎？');" style="margin:0;">
                     <button type="submit" class="btn-danger">🗑️ 重置所有紀錄</button>
@@ -64,32 +69,60 @@
             <div class="msg {{ msg_type }}">{{ msg }}</div>
         {% endif %}
 
-        <!-- 管理者專用：題目提示與完整解答面板 -->
+        <!-- 管理者專用：5 階段提示開放控制與標準解答面板 -->
         <div class="panel" id="hintsPanel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="margin:0; color:#38bdf8;">💡 演練題目提示與標準答案（共 {{ total_challenges }} 題，學生端已隱藏提示）</h3>
+                <h3 style="margin:0; color:#fbbf24;">💡 題目 5 階段提示開放控制與標準答案（勾選的提示會即時顯示於學生端）</h3>
                 <button type="button" class="btn-sec" style="border:none; cursor:pointer;" onclick="togglePanel('hintsPanel')">關閉面板</button>
             </div>
-            <table style="margin-bottom:0;">
-                <thead>
-                    <tr>
-                        <th style="width:22%;">題目名稱</th>
-                        <th style="width:14%;">弱點類型</th>
-                        <th style="width:36%;">解題提示（講師引導用）</th>
-                        <th style="width:28%;">標準 Flag 答案</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ch in challenges %}
-                    <tr>
-                        <td><strong>{{ ch.title }}</strong></td>
-                        <td>{{ ch.category }}</td>
-                        <td style="color:#e2e8f0;">{{ ch.hint }}</td>
-                        <td><code>{{ ch.flag }}</code></td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+
+            <form method="POST" action="/admin/update_hints">
+                <div class="bulk-bar">
+                    <span style="color:#cbd5e1; font-weight:bold; font-size:0.9em;">⚡ 全班一鍵批次控制：</span>
+                    <button type="submit" name="bulk_action" value="hide_all" class="btn-sec" style="border:none; cursor:pointer;">🙈 全部隱藏 (0個)</button>
+                    <button type="submit" name="bulk_action" value="show_1" class="btn-info">僅開第 1 提示</button>
+                    <button type="submit" name="bulk_action" value="show_1_2" class="btn-info">開放第 1～2 提示</button>
+                    <button type="submit" name="bulk_action" value="show_1_3" class="btn-info">開放第 1～3 提示</button>
+                    <button type="submit" name="bulk_action" value="show_all" class="btn-amber">🔓 全部開放 (5個)</button>
+                    <button type="submit" name="bulk_action" value="save" class="btn-note" style="padding:8px 16px; font-size:0.95em; margin-left:auto;">💾 儲存下方個別勾選設定</button>
+                </div>
+
+                <table style="margin-bottom:15px;">
+                    <thead>
+                        <tr>
+                            <th style="width:18%;">題目名稱</th>
+                            <th style="width:60%;">5 階段提示內容（勾選即開放給學生觀看）</th>
+                            <th style="width:22%;">標準 Flag 答案</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ch in challenges %}
+                        {% set active_list = visible_hints_cfg.get(ch.id|string, []) %}
+                        <tr>
+                            <td style="vertical-align:top;">
+                                <strong>{{ ch.title }}</strong><br>
+                                <span style="background:#334155; color:#cbd5e1; padding:2px 6px; border-radius:4px; font-size:0.8em;">{{ ch.category }}</span><br>
+                                <small style="color:#38bdf8; display:block; margin-top:6px;">目前已開放：{{ active_list|length }} / 5 個</small>
+                            </td>
+                            <td>
+                                {% for h_text in ch.hints %}
+                                {% set h_num = loop.index %}
+                                <label class="hint-check-row" style="cursor:pointer;">
+                                    <input type="checkbox" name="hint_{{ ch.id }}_{{ h_num }}" value="1" {% if h_num in active_list %}checked{% endif %}>
+                                    <span style="color:{% if h_num in active_list %}#6ee7b7{% else %}#94a3b8{% endif %};">{{ h_text }}</span>
+                                </label>
+                                {% endfor %}
+                            </td>
+                            <td style="vertical-align:top;"><code>{{ ch.flag }}</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div style="text-align:right;">
+                    <button type="submit" name="bulk_action" value="save" class="btn-note" style="padding:10px 22px; font-size:1em;">💾 儲存所有題目提示開放設定</button>
+                </div>
+            </form>
         </div>
 
         <!-- 修改密碼面板 -->
@@ -117,8 +150,8 @@
             <thead>
                 <tr>
                     <th>名次</th>
-                    <th>學號</th>
-                    <th>學員姓名</th>
+                    <th>組別 / 學號</th>
+                    <th>學員 / 組名</th>
                     <th>總得分</th>
                     <th>解題進度</th>
                     <th>累計耗時</th>
